@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spinner Component — Design System Preview</title>
+<style>
+  /* ── Reset & tokens ──────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand:   #0066FF;
+    --neutral: #6B7280;
+    --white:   #FFFFFF;
+    --bg:      #F8F8F8;
+    --surface: #FFFFFF;
+    --dark:    #1A1A1A;
+    --label:   #999999;
+    --ink:     #111111;
+    --border:  #E5E7EB;
+    --radius:  8px;
+    --font:    'Inter', system-ui, sans-serif;
+    --shadow:  0 2px 12px rgba(0,0,0,.10);
+  }
+
+  body {
+    font-family: var(--font);
+    background: #ECECEC;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 32px 80px;
+  }
+
+  /* ── Page header ─────────────────────────────────────────── */
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .page-header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .page-header p  { font-size: 13px; color: var(--label); }
+
+  /* ── Two-column layout ───────────────────────────────────── */
+  .layout {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* ── Panel shared ────────────────────────────────────────── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+  }
+  .panel-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    color: var(--label);
+    margin-bottom: 24px;
+  }
+
+  /* ── Component Set panel ─────────────────────────────────── */
+  .component-set {
+    min-width: 320px;
+  }
+  .component-set-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 12px;
+  }
+  .variant-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1.5px dashed #0066FF55;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FAFBFF;
+  }
+  .variant-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 12px;
+    border-right: 1px solid #E5E7EB;
+    border-bottom: 1px solid #E5E7EB;
+    cursor: default;
+    transition: background 0.15s;
+  }
+  .variant-cell:hover { background: #EEF4FF; }
+  .variant-cell:nth-child(3n)  { border-right: none; }
+  .variant-cell:nth-child(n+7) { border-bottom: none; }
+  .variant-cell.dark-bg { background: #1A1A1A; }
+  .variant-cell.dark-bg:hover { background: #2a2a2a; }
+  .variant-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--label);
+    letter-spacing: .06em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .variant-cell.dark-bg .variant-label { color: #666; }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 4px;
+  }
+  .col-header {
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--label);
+    text-align: center;
+  }
+  .row-labels {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    margin-right: 8px;
+  }
+
+  /* ── Spinner SVG ─────────────────────────────────────────── */
+  .spinner {
+    display: block;
+    animation: spin 1s linear infinite;
+    flex-shrink: 0;
+  }
+  .spinner.paused { animation-play-state: paused; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* ── Showcase panel ──────────────────────────────────────── */
+  .showcase {
+    flex: 1;
+    min-width: 420px;
+  }
+  .section {
+    margin-bottom: 40px;
+  }
+  .section:last-child { margin-bottom: 0; }
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .10em;
+    color: var(--label);
+    margin-bottom: 16px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .row.top { align-items: flex-start; }
+
+  /* White swatch */
+  .dark-swatch {
+    width: 48px;
+    height: 48px;
+    background: var(--dark);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── In-context mocks ────────────────────────────────────── */
+  /* 1. Button */
+  .mock-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+    height: 40px;
+    background: var(--brand);
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    white-space: nowrap;
+    user-select: none;
+    cursor: default;
+  }
+
+  /* 2. Card skeleton */
+  .mock-card {
+    width: 280px;
+    height: 160px;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .skeleton-lines {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .skeleton-line {
+    height: 10px;
+    background: #E5E7EB;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .skeleton-line:last-child { width: 60%; margin-bottom: 0; }
+
+  /* 3. Overlay */
+  .mock-overlay-wrap {
+    position: relative;
+    width: 200px;
+    height: 120px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mock-overlay-bg {
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120'%3E%3Crect width='200' height='120' fill='%23f0f4ff'/%3E%3Crect x='12' y='12' width='80' height='10' rx='3' fill='%23D1D5DB'/%3E%3Crect x='12' y='30' width='176' height='8' rx='3' fill='%23E5E7EB'/%3E%3Crect x='12' y='46' width='140' height='8' rx='3' fill='%23E5E7EB'/%3E%3Crect x='12' y='76' width='50' height='20' rx='4' fill='%230066FF'/%3E%3C/svg%3E");
+  }
+  .mock-overlay-scrim {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.40);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Controls bar ────────────────────────────────────────── */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #555;
+  }
+  .pill-group {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .pill {
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface);
+    border: none;
+    cursor: pointer;
+    color: #555;
+    transition: background .12s, color .12s;
+    font-family: var(--font);
+  }
+  .pill + .pill { border-left: 1px solid var(--border); }
+  .pill.active   { background: var(--brand); color: white; }
+  .pill:hover:not(.active) { background: #F3F4F6; }
+
+  /* ── Property table ──────────────────────────────────────── */
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 24px;
+  }
+  .prop-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--label);
+    padding: 0 12px 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .prop-table td {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid #F3F4F6;
+    color: #333;
+    vertical-align: middle;
+  }
+  .prop-table td code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    background: #F3F4F6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #0066FF;
+  }
+  .color-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,.12);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* ── Divider ─────────────────────────────────────────────── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Spinner</h1>
+  <p>Loading indicator · 3 sizes · 3 colors · 9 variants</p>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="control-group">
+    <span>Animation</span>
+    <div class="pill-group">
+      <button class="pill active" onclick="setAnim(true, this)">Running</button>
+      <button class="pill"        onclick="setAnim(false, this)">Paused</button>
+    </div>
+  </div>
+  <div class="control-group">
+    <span>Speed</span>
+    <div class="pill-group">
+      <button class="pill" onclick="setSpeed(0.5, this)">0.5×</button>
+      <button class="pill active" onclick="setSpeed(1, this)">1×</button>
+      <button class="pill" onclick="setSpeed(2, this)">2×</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ── Left: Component Set ─────────────────────────────── -->
+  <div class="panel component-set">
+    <div class="panel-title">🧩 Component Set — Spinner</div>
+
+    <div style="margin-bottom: 6px;">
+      <div class="col-headers">
+        <div class="col-header">Brand</div>
+        <div class="col-header">Neutral</div>
+        <div class="col-header">White</div>
+      </div>
+    </div>
+
+    <div class="variant-grid">
+      <!-- Row: Small -->
+      <div class="variant-cell">
+        <svg class="spinner" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#0066FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="28.3" stroke-dashoffset="7.1"/></svg>
+        <span class="variant-label">Small · Brand</span>
+      </div>
+      <div class="variant-cell">
+        <svg class="spinner" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-dasharray="28.3" stroke-dashoffset="7.1"/></svg>
+        <span class="variant-label">Small · Neutral</span>
+      </div>
+      <div class="variant-cell dark-bg">
+        <svg class="spinner" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="28.3" stroke-dashoffset="7.1"/></svg>
+        <span class="variant-label">Small · White</span>
+      </div>
+      <!-- Row: Medium -->
+      <div class="variant-cell">
+        <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0066FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+        <span class="variant-label">Medium · Brand</span>
+      </div>
+      <div class="variant-cell">
+        <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#6B7280" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+        <span class="variant-label">Medium · Neutral</span>
+      </div>
+      <div class="variant-cell dark-bg">
+        <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+        <span class="variant-label">Medium · White</span>
+      </div>
+      <!-- Row: Large -->
+      <div class="variant-cell">
+        <svg class="spinner" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#0066FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="18.8"/></svg>
+        <span class="variant-label">Large · Brand</span>
+      </div>
+      <div class="variant-cell">
+        <svg class="spinner" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#6B7280" stroke-width="4" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="18.8"/></svg>
+        <span class="variant-label">Large · Neutral</span>
+      </div>
+      <div class="variant-cell dark-bg">
+        <svg class="spinner" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="18.8"/></svg>
+        <span class="variant-label">Large · White</span>
+      </div>
+    </div>
+
+    <!-- Property table -->
+    <table class="prop-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Values</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Size</td>
+          <td><code>Small</code> 16px &nbsp; <code>Medium</code> 24px &nbsp; <code>Large</code> 40px</td>
+        </tr>
+        <tr>
+          <td>Color</td>
+          <td>
+            <span class="color-dot" style="background:#0066FF"></span><code>Brand</code> &nbsp;
+            <span class="color-dot" style="background:#6B7280"></span><code>Neutral</code> &nbsp;
+            <span class="color-dot" style="background:#ddd"></span><code>White</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Stroke weight</td>
+          <td>2px · 3px · 4px</td>
+        </tr>
+        <tr>
+          <td>Arc sweep</td>
+          <td>270° with round caps</td>
+        </tr>
+        <tr>
+          <td>Layers</td>
+          <td><code>Arc</code> (visible) &nbsp; <code>Track</code> (hidden, 15%)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Right: States showcase ──────────────────────────── -->
+  <div class="panel showcase">
+    <div class="panel-title">Spinner States</div>
+
+    <!-- Section 1: Sizes -->
+    <div class="section">
+      <div class="section-label">Sizes</div>
+      <div class="row" style="align-items:center; gap:32px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <svg class="spinner" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#0066FF" stroke-width="2" stroke-linecap="round" stroke-dasharray="28.3" stroke-dashoffset="7.1"/></svg>
+          <span style="font-size:11px;color:var(--label)">Small · 16px</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0066FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+          <span style="font-size:11px;color:var(--label)">Medium · 24px</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <svg class="spinner" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#0066FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="18.8"/></svg>
+          <span style="font-size:11px;color:var(--label)">Large · 40px</span>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- Section 2: Colors -->
+    <div class="section">
+      <div class="section-label">Colors</div>
+      <div class="row" style="align-items:center; gap:24px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0066FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+          <span style="font-size:11px;color:var(--label)">Brand</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#6B7280" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+          <span style="font-size:11px;color:var(--label)">Neutral</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <div class="dark-swatch">
+            <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+          </div>
+          <span style="font-size:11px;color:var(--label)">White</span>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- Section 3: In Context -->
+    <div class="section">
+      <div class="section-label">In Context</div>
+      <div class="row top" style="gap:20px; flex-wrap:wrap;">
+
+        <!-- Button -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:10px;color:var(--label)">Button loading state</span>
+          <div class="mock-button">
+            <svg class="spinner" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-dasharray="28.3" stroke-dashoffset="7.1"/></svg>
+            Saving...
+          </div>
+        </div>
+
+        <!-- Card -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:10px;color:var(--label)">Card skeleton</span>
+          <div class="mock-card">
+            <svg class="spinner" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0066FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="42.4" stroke-dashoffset="10.6"/></svg>
+          </div>
+        </div>
+
+        <!-- Overlay -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:10px;color:var(--label)">Page overlay</span>
+          <div class="mock-overlay-wrap">
+            <div class="mock-overlay-bg"></div>
+            <div class="mock-overlay-scrim">
+              <svg class="spinner" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="18.8"/></svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Derive dasharray/dashoffset from circumference × 0.75 for 270° arc
+  // Small:  r=6,  C=37.70, 75%=28.27, 25%=9.42  → dasharray=28.3 dashoffset=9.4 (rotate via CSS transform)
+  // Medium: r=9,  C=56.55, 75%=42.41, 25%=14.14
+  // Large:  r=16, C=100.5, 75%=75.40, 25%=25.13
+  // The dashoffset controls where the gap starts; rotate(−90deg) via CSS puts gap at top
+
+  // Apply -90deg rotation to all spinners so gap starts at top, spins clockwise
+  document.querySelectorAll('.spinner circle').forEach(c => {
+    c.style.transformOrigin = '50% 50%';
+    c.style.transform = 'rotate(-90deg)';
+  });
+
+  function setAnim(running, btn) {
+    document.querySelectorAll('.spinner').forEach(s => {
+      s.style.animationPlayState = running ? 'running' : 'paused';
+    });
+    btn.closest('.pill-group').querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setSpeed(multiplier, btn) {
+    document.querySelectorAll('.spinner').forEach(s => {
+      s.style.animationDuration = (1 / multiplier) + 's';
+    });
+    btn.closest('.pill-group').querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
